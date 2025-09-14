@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WeatherWise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ weather.condition|lower if weather else '' }}">
+    <div class="container">
+        <h1>🌤️ WeatherWise Dashboard</h1>
+
+        <form method="POST" class="weather-form">
+            <input type="text" name="city" placeholder="Enter city name" required>
+            <button type="submit">Get Weather</button>
+        </form>
+
+    <div id="spinner" class="spinner-overlay" style="display: none;">
+    <div class="spinner"></div>
+    </div>
+
+        {% if error %}
+            <p class="error-message">⚠️ {{ error }}</p>
+        {% endif %}
+
+        {% if weather %}
+        <div class="weather-card">
+            <h2>📍 {{ weather.city }}</h2>
+            <p>🌡️ Temperature: {{ weather.temp }}°C</p>
+            <p>🌥️ Condition: {{ weather.condition }}</p>
+            <p>💧 Humidity: {{ weather.humidity }}%</p>
+            <p>🌬️ Wind Speed: {{ weather.wind }} km/h</p>
+            <p>👕 Outfit Suggestion: {{ weather.outfit }}</p>
+            <p>🔔 Smart Reminder: {{ weather.reminder }}</p>
+            <p class="timestamp">🕒 Forecast generated on: {{ current_time }}</p>
+        </div>
+        
+        <div id="share-card" class="share-card">
+    <h3>📍 {{ weather.city }}</h3>
+    <p>🌡️ {{ weather.temp }}°C | {{ weather.condition }}</p>
+    <p>👕 {{ weather.outfit }}</p>
+    <p>🔔 {{ weather.reminder }}</p>
+    <p class="timestamp">🕒 Forecast generated on: {{ current_time }}</p>
+</div>
+<button onclick="downloadCard()">Download Forecast Card</button>
+        {% endif %}
+    </div>
+    <script>
+    const form = document.querySelector("form");
+    const spinner = document.getElementById("spinner");
+
+    form.addEventListener("submit", () => {
+        spinner.style.display = "flex";
+    });
+    </script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+function downloadCard() {
+    const card = document.getElementById("share-card");
+    html2canvas(card).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "forecast-card.png";
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}
+</script>
+</body>
+</html>
